@@ -2,241 +2,360 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FixAI — Smart Job Management for Professionals</title>
+<title>FixAI — Smart Job Management for Pros</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-  body{font-family:'Inter',system-ui,sans-serif;background:#05080f;color:#e2e8f0}
-  .glass{background:rgba(255,255,255,.04);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08)}
-  .gradient-text{background:linear-gradient(135deg,#f97316,#ef4444,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .btn{background:linear-gradient(135deg,#f97316,#ef4444);border:none;padding:10px 24px;border-radius:10px;cursor:pointer;font-weight:700;color:white;transition:all .2s}
-  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(249,115,22,.4)}
-  input,textarea,select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:#e2e8f0;width:100%}
-  input:focus,textarea:focus,select:focus{outline:none;border-color:#f97316}
-  .job-card{background:linear-gradient(145deg,rgba(249,115,22,.07),rgba(239,68,68,.04));border:1px solid rgba(249,115,22,.2);border-radius:16px;padding:20px;transition:all .3s}
-  .job-card:hover{border-color:rgba(249,115,22,.5);transform:translateY(-2px)}
-  .tab-active{background:rgba(249,115,22,.2);border-bottom:2px solid #f97316}
-  .priority-high{border-left:3px solid #ef4444}
-  .priority-urgent{border-left:3px solid #dc2626;background:rgba(239,68,68,.05)!important}
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+*{font-family:'IBM Plex Sans',sans-serif;box-sizing:border-box;margin:0;padding:0}
+body{background:#f4f5f7;color:#111827;min-height:100vh}
+.top{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 40px;display:flex;align-items:stretch}
+.logo-block{display:flex;align-items:center;gap:12px;padding:18px 0;margin-right:40px;border-right:1px solid #e5e7eb;padding-right:32px}
+.logo-sq{width:36px;height:36px;background:#ef4444;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.top-nav{display:flex;gap:0;align-items:stretch}
+.tn{padding:0 20px;font-size:14px;font-weight:500;cursor:pointer;color:#6b7280;border-bottom:3px solid transparent;display:flex;align-items:center;transition:all .2s}
+.tn:hover{color:#111}
+.tn.active{color:#ef4444;border-bottom-color:#ef4444;font-weight:600}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px;padding:14px 0}
+.dashboard-grid{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 57px)}
+.sidebar-left{background:#fff;border-right:1px solid #e5e7eb;padding:24px 16px}
+.sidebar-stat{padding:14px;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.sidebar-stat:hover{background:#f9fafb}
+.sidebar-stat.active{background:#fff1f2;border-left:3px solid #ef4444}
+.main-area{padding:32px 36px 60px;overflow-y:auto}
+.panel{display:none}.panel.active{display:block}
+.job-table{width:100%;border-collapse:collapse}
+.job-table th{text-align:left;font-size:12px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;border-bottom:1px solid #e5e7eb}
+.job-table td{padding:14px;border-bottom:1px solid #f3f4f6;font-size:14px;vertical-align:middle}
+.job-table tr:hover td{background:#fafafa}
+.status-chip{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;display:inline-block}
+.priority-chip{padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:center;justify-content:center;display:none}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:32px;width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+label{font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;margin-top:14px}
+input,select,textarea{border:1.5px solid #e5e7eb;border-radius:9px;padding:10px 14px;font-size:14px;width:100%;outline:none;transition:border .2s;font-family:'IBM Plex Sans',sans-serif;background:#fff;color:#111}
+input:focus,select:focus,textarea:focus{border-color:#ef4444}
+.btn-red{background:#ef4444;color:#fff;border:none;padding:10px 22px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;transition:all .2s;font-family:'IBM Plex Sans',sans-serif}
+.btn-red:hover{background:#dc2626;transform:translateY(-1px)}
+.btn-white{background:#fff;border:1.5px solid #e5e7eb;color:#374151;padding:9px 18px;border-radius:9px;font-weight:500;font-size:14px;cursor:pointer;transition:all .2s;font-family:'IBM Plex Sans',sans-serif}
+.btn-white:hover{border-color:#ef4444;color:#ef4444}
+.client-card{background:#fff;border-radius:12px;border:1.5px solid #e5e7eb;padding:18px;transition:all .2s}
+.client-card:hover{border-color:#ef4444;box-shadow:0 4px 14px rgba(239,68,68,.08)}
+.ai-panel{background:#fff;border-radius:16px;border:1.5px solid #e5e7eb;padding:28px}
+.ai-result{background:#fafafa;border:1px solid #e5e7eb;border-radius:12px;padding:20px;min-height:200px;font-size:14px;line-height:1.8;color:#111}
+.kpi-card{background:#fff;border-radius:14px;border:1.5px solid #e5e7eb;padding:22px;display:flex;align-items:center;gap:16px}
+.kpi-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 </style>
 </head>
 <body>
-<nav class="glass sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
-  <div class="flex items-center gap-3">
-    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-600 to-red-600 flex items-center justify-center text-xl">🔧</div>
-    <div><h1 class="font-black text-xl gradient-text">FixAI</h1><p class="text-xs text-slate-400">Smart Job Management for Professionals</p></div>
-  </div>
-  <div class="flex gap-2">
-    <button onclick="showTab('jobs')" id="tab-jobs" class="px-4 py-2 rounded-lg text-sm font-medium tab-active transition-all">🔧 Jobs</button>
-    <button onclick="showTab('clients')" id="tab-clients" class="px-4 py-2 rounded-lg text-sm font-medium transition-all">👤 Clients</button>
-    <button onclick="showTab('diagnose')" id="tab-diagnose" class="px-4 py-2 rounded-lg text-sm font-medium transition-all"><i class="fas fa-robot mr-1"></i>AI Diagnose</button>
-    <button onclick="showTab('quote')" id="tab-quote" class="px-4 py-2 rounded-lg text-sm font-medium transition-all">💶 Quote</button>
-  </div>
-</nav>
 
-<div class="max-w-6xl mx-auto px-6 py-8">
-  <!-- Dashboard stats -->
-  <div class="grid grid-cols-4 gap-4 mb-8" id="dash-stats">
-    <div class="glass rounded-xl p-4 text-center"><div class="text-2xl font-black text-orange-400" id="s-open">0</div><div class="text-xs text-slate-400 mt-1">Open Jobs</div></div>
-    <div class="glass rounded-xl p-4 text-center"><div class="text-2xl font-black text-green-400" id="s-done">0</div><div class="text-xs text-slate-400 mt-1">Completed</div></div>
-    <div class="glass rounded-xl p-4 text-center"><div class="text-2xl font-black text-blue-400" id="s-revenue">€0</div><div class="text-xs text-slate-400 mt-1">Total Revenue</div></div>
-    <div class="glass rounded-xl p-4 text-center"><div class="text-2xl font-black text-purple-400" id="s-clients">0</div><div class="text-xs text-slate-400 mt-1">Clients</div></div>
-  </div>
-
-  <!-- JOBS -->
-  <div id="panel-jobs">
-    <div class="flex justify-between items-center mb-6">
-      <div><h2 class="text-2xl font-bold">Job Board</h2><p class="text-slate-400 text-sm">Manage your work orders</p></div>
-      <button onclick="toggleForm('job-form')" class="btn"><i class="fas fa-plus mr-2"></i>New Job</button>
+<div class="top">
+  <div class="logo-block">
+    <div class="logo-sq">🔧</div>
+    <div>
+      <div style="font-size:17px;font-weight:700">FixAI</div>
+      <div style="font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px">Pro Job Manager</div>
     </div>
-    <div id="job-form" class="hidden glass rounded-2xl p-6 mb-6">
-      <div class="grid grid-cols-3 gap-4">
-        <div class="col-span-2"><label class="text-xs text-slate-400 mb-1 block">Job Title *</label><input id="j-title" placeholder="e.g. Electrical panel repair, bathroom plumbing"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Category</label>
-          <select id="j-cat"><option>Electrical</option><option>Plumbing</option><option>Carpentry</option><option>HVAC</option><option>Painting</option><option>General Repair</option><option>Renovation</option></select>
+  </div>
+  <div class="top-nav">
+    <div class="tn active" onclick="showTab('jobs')" id="tn-jobs">Jobs</div>
+    <div class="tn" onclick="showTab('clients')" id="tn-clients">Clients</div>
+    <div class="tn" onclick="showTab('diagnose')" id="tn-diagnose">AI Diagnose</div>
+    <div class="tn" onclick="showTab('quote')" id="tn-quote">Quotes</div>
+  </div>
+  <div class="top-right">
+    <button class="btn-red" onclick="document.getElementById('job-modal').classList.add('open')">+ New Job</button>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- Left sidebar -->
+  <div class="sidebar-left">
+    <div style="font-size:12px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Overview</div>
+    <div class="sidebar-stat active" id="sf-all" onclick="filterJobs('')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px;font-weight:600">All Jobs</span>
+        <span style="font-size:18px;font-weight:800;color:#ef4444" id="sf-all-count">0</span>
+      </div>
+    </div>
+    <div class="sidebar-stat" id="sf-open" onclick="filterJobs('Open')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px">🔵 Open</span>
+        <span style="font-size:16px;font-weight:700" id="sf-open-count">0</span>
+      </div>
+    </div>
+    <div class="sidebar-stat" id="sf-prog" onclick="filterJobs('In Progress')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px">🟡 In Progress</span>
+        <span style="font-size:16px;font-weight:700" id="sf-prog-count">0</span>
+      </div>
+    </div>
+    <div class="sidebar-stat" id="sf-done" onclick="filterJobs('Completed')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px">🟢 Completed</span>
+        <span style="font-size:16px;font-weight:700" id="sf-done-count">0</span>
+      </div>
+    </div>
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid #e5e7eb">
+      <div style="font-size:12px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Revenue</div>
+      <div style="font-size:26px;font-weight:800;color:#111" id="sb-revenue">€0</div>
+      <div style="font-size:12px;color:#9ca3af;margin-top:2px">From completed jobs</div>
+    </div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e5e7eb">
+      <div style="font-size:12px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Urgent</div>
+      <div style="font-size:22px;font-weight:800;color:#ef4444" id="sb-urgent">0</div>
+      <div style="font-size:12px;color:#9ca3af;margin-top:2px">Need attention today</div>
+    </div>
+  </div>
+
+  <!-- Main area -->
+  <div class="main-area">
+
+    <!-- JOBS TABLE -->
+    <div id="panel-jobs" class="panel active">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <div>
+          <h2 style="font-size:22px;font-weight:700">Job Board</h2>
+          <p style="font-size:13px;color:#9ca3af;margin-top:3px" id="table-subtitle">All jobs</p>
         </div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Client Name</label><input id="j-client" placeholder="Mario Rossi"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Address</label><input id="j-addr" placeholder="Via Roma 12, Milano"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Scheduled Date</label><input id="j-date" type="date"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Price (€)</label><input id="j-price" type="number" placeholder="250"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Duration (hours)</label><input id="j-dur" type="number" placeholder="3"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Priority</label>
-          <select id="j-priority"><option>Normal</option><option>High</option><option>Urgent</option><option>Low</option></select>
-        </div>
-        <div class="col-span-3"><label class="text-xs text-slate-400 mb-1 block">Description / Notes</label><textarea id="j-desc" rows="2" placeholder="Details about the job..."></textarea></div>
+        <input id="search-jobs" placeholder="🔍 Search jobs..." style="width:220px;border-color:#e5e7eb" oninput="searchJobs(this.value)">
       </div>
-      <div class="flex gap-3 mt-4">
-        <button onclick="saveJob()" class="btn"><i class="fas fa-save mr-2"></i>Save</button>
-        <button onclick="toggleForm('job-form')" class="px-4 py-2 text-slate-400 hover:text-white text-sm transition-colors">Cancel</button>
+      <div style="background:#fff;border-radius:14px;border:1.5px solid #e5e7eb;overflow:hidden">
+        <table class="job-table">
+          <thead><tr>
+            <th>Job</th><th>Client</th><th>Category</th><th>Priority</th><th>Date</th><th>Price</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody id="jobs-tbody"></tbody>
+        </table>
       </div>
     </div>
 
-    <!-- Filter -->
-    <div class="flex gap-3 mb-6">
-      <select id="filter-status" onchange="loadJobs()" class="w-36">
-        <option value="">All Status</option>
-        <option>Open</option><option>In Progress</option><option>Completed</option><option>Cancelled</option>
-      </select>
-      <select id="filter-priority" onchange="loadJobs()" class="w-36">
-        <option value="">All Priority</option>
-        <option>Urgent</option><option>High</option><option>Normal</option>
-      </select>
-    </div>
-
-    <div id="jobs-list" class="space-y-4"></div>
-  </div>
-
-  <!-- CLIENTS -->
-  <div id="panel-clients" class="hidden">
-    <div class="flex justify-between items-center mb-6">
-      <div><h2 class="text-2xl font-bold">Client Database</h2><p class="text-slate-400 text-sm">Your customer records</p></div>
-      <button onclick="toggleForm('client-form')" class="btn"><i class="fas fa-user-plus mr-2"></i>Add Client</button>
-    </div>
-    <div id="client-form" class="hidden glass rounded-2xl p-6 mb-6">
-      <div class="grid grid-cols-3 gap-4">
-        <div><label class="text-xs text-slate-400 mb-1 block">Full Name *</label><input id="c-name" placeholder="Mario Rossi"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Phone</label><input id="c-phone" placeholder="+39 333 1234567"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Email</label><input id="c-email" type="email" placeholder="mario@email.com"></div>
-        <div class="col-span-2"><label class="text-xs text-slate-400 mb-1 block">Address</label><input id="c-addr" placeholder="Via Roma 12, 20100 Milano"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Rating</label>
-          <select id="c-rating"><option value="5">⭐⭐⭐⭐⭐ Excellent</option><option value="4">⭐⭐⭐⭐ Good</option><option value="3">⭐⭐⭐ OK</option><option value="2">⭐⭐ Difficult</option></select>
-        </div>
-        <div class="col-span-3"><label class="text-xs text-slate-400 mb-1 block">Notes</label><input id="c-notes" placeholder="Special instructions, payment preferences..."></div>
+    <!-- CLIENTS -->
+    <div id="panel-clients" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h2 style="font-size:22px;font-weight:700">Client Database</h2>
+        <button class="btn-red" onclick="document.getElementById('client-modal').classList.add('open')">+ Add Client</button>
       </div>
-      <div class="flex gap-3 mt-4">
-        <button onclick="saveClient()" class="btn"><i class="fas fa-save mr-2"></i>Save</button>
-        <button onclick="toggleForm('client-form')" class="px-4 py-2 text-slate-400 hover:text-white text-sm transition-colors">Cancel</button>
-      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px" id="clients-grid"></div>
     </div>
-    <div id="clients-list" class="grid grid-cols-3 gap-4"></div>
-  </div>
 
-  <!-- AI DIAGNOSE -->
-  <div id="panel-diagnose" class="hidden">
-    <div class="mb-6"><h2 class="text-2xl font-bold">AI Problem Diagnostics</h2><p class="text-slate-400 text-sm">Describe the issue — AI suggests the solution</p></div>
-    <div class="grid grid-cols-2 gap-6">
-      <div class="glass rounded-2xl p-6 space-y-4">
-        <div><label class="text-xs text-slate-400 mb-1 block">Problem Category</label>
+    <!-- AI DIAGNOSE -->
+    <div id="panel-diagnose" class="panel">
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:6px">AI Problem Diagnostics</h2>
+      <p style="color:#9ca3af;font-size:14px;margin-bottom:24px">Describe the issue — AI suggests cause, solution and cost estimate.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div class="ai-panel">
+          <label>Problem Category</label>
           <select id="ai-cat"><option>Electrical</option><option>Plumbing</option><option>Heating/Cooling</option><option>Structural</option><option>Appliance</option></select>
+          <label>Describe the Problem</label>
+          <textarea id="ai-prob" rows="5" placeholder="e.g. Circuit breaker keeps tripping when microwave and coffee machine are on at the same time..."></textarea>
+          <label>Property Type</label>
+          <select id="ai-prop"><option>Apartment</option><option>House</option><option>Office</option><option>Shop</option></select>
+          <button class="btn-red" style="width:100%;margin-top:18px;padding:13px" onclick="diagnose()">🔍 Diagnose</button>
         </div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Describe the Problem *</label>
-          <textarea id="ai-problem" rows="5" placeholder="e.g. Circuit breaker keeps tripping in the kitchen, only when using microwave and coffee machine at the same time..."></textarea>
-        </div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Property Type</label>
-          <select id="ai-prop"><option>Apartment</option><option>House</option><option>Office</option><option>Commercial</option></select>
-        </div>
-        <button onclick="diagnose()" class="btn w-full"><i class="fas fa-stethoscope mr-2"></i>Diagnose</button>
-      </div>
-      <div class="glass rounded-2xl p-6">
-        <h3 class="font-semibold mb-4 gradient-text">AI Diagnosis</h3>
-        <div id="diagnose-result" class="text-slate-400 text-sm flex flex-col items-center justify-center h-40 opacity-50">
-          <span class="text-4xl mb-3">🔧</span><p>Describe the problem to get AI diagnosis</p>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Diagnosis</div>
+          <div class="ai-result" id="diag-out">
+            <div style="color:#d1d5db;text-align:center;padding:40px 0"><div style="font-size:40px;margin-bottom:10px">🔧</div>Describe the problem to get AI diagnosis</div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- QUOTE GENERATOR -->
-  <div id="panel-quote" class="hidden">
-    <div class="mb-6"><h2 class="text-2xl font-bold">AI Quote Generator</h2><p class="text-slate-400 text-sm">Generate professional quotes instantly</p></div>
-    <div class="grid grid-cols-2 gap-6">
-      <div class="glass rounded-2xl p-6 space-y-4">
-        <div><label class="text-xs text-slate-400 mb-1 block">Job Type</label><input id="q-type" placeholder="e.g. Bathroom renovation, electrical rewiring"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Property Size</label><input id="q-size" placeholder="e.g. 3-room apartment, 80sqm"></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">Scope of Work</label><textarea id="q-scope" rows="3" placeholder="Describe what needs to be done..."></textarea></div>
-        <div><label class="text-xs text-slate-400 mb-1 block">City / Region</label><input id="q-city" placeholder="e.g. Milano, Lombardia"></div>
-        <button onclick="generateQuote()" class="btn w-full"><i class="fas fa-file-invoice-dollar mr-2"></i>Generate Quote</button>
-      </div>
-      <div class="glass rounded-2xl p-6 overflow-y-auto max-h-96">
-        <h3 class="font-semibold mb-4 gradient-text">Professional Quote</h3>
-        <div id="quote-result" class="text-slate-400 text-sm flex flex-col items-center justify-center h-40 opacity-50">
-          <span class="text-4xl mb-3">💶</span><p>Fill details to generate quote</p>
+    <!-- QUOTE -->
+    <div id="panel-quote" class="panel">
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:6px">Quote Generator</h2>
+      <p style="color:#9ca3af;font-size:14px;margin-bottom:24px">AI generates professional quotes for Italian market rates.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div class="ai-panel">
+          <label>Job Type</label><input id="q-type" placeholder="Bathroom renovation, electrical rewiring...">
+          <label>Property</label><input id="q-prop" placeholder="3-room apartment, 80sqm, Milan">
+          <label>Scope of Work</label><textarea id="q-scope" rows="4" placeholder="Replace all plumbing fixtures, new tiles, new shower..."></textarea>
+          <label>City</label><input id="q-city" placeholder="Milano">
+          <button class="btn-red" style="width:100%;margin-top:18px;padding:13px" onclick="generateQuote()">💶 Generate Quote</button>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Professional Quote</div>
+          <div class="ai-result" id="quote-out">
+            <div style="color:#d1d5db;text-align:center;padding:40px 0"><div style="font-size:40px;margin-bottom:10px">💶</div>Fill in details to generate a quote</div>
+          </div>
         </div>
       </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- JOB MODAL -->
+<div class="modal-overlay" id="job-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+      <div style="font-size:19px;font-weight:700">New Job</div>
+      <button onclick="document.getElementById('job-modal').classList.remove('open')" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af">✕</button>
+    </div>
+    <div class="g2">
+      <div style="grid-column:span 2"><label>Job Title *</label><input id="jt" placeholder="Electrical panel replacement"></div>
+      <div><label>Category</label><select id="jcat"><option>Electrical</option><option>Plumbing</option><option>Carpentry</option><option>HVAC</option><option>Painting</option><option>Renovation</option><option>General</option></select></div>
+      <div><label>Priority</label><select id="jpri"><option>Normal</option><option>High</option><option>Urgent</option><option>Low</option></select></div>
+      <div><label>Client Name</label><input id="jcli" placeholder="Mario Rossi"></div>
+      <div><label>Address</label><input id="jadr" placeholder="Via Roma 12, Milano"></div>
+      <div><label>Scheduled Date</label><input id="jdat" type="date"></div>
+      <div><label>Price (€)</label><input id="jpri2" type="number" placeholder="350"></div>
+    </div>
+    <label>Description</label>
+    <textarea id="jdes" rows="2" placeholder="Details..." style="margin-bottom:18px"></textarea>
+    <div style="display:flex;gap:10px">
+      <button class="btn-red" onclick="saveJob()">Save Job</button>
+      <button class="btn-white" onclick="document.getElementById('job-modal').classList.remove('open')">Cancel</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="fixed bottom-6 right-6 px-6 py-3 rounded-xl font-semibold hidden z-50 text-white"></div>
+<!-- CLIENT MODAL -->
+<div class="modal-overlay" id="client-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+      <div style="font-size:19px;font-weight:700">Add Client</div>
+      <button onclick="document.getElementById('client-modal').classList.remove('open')" style="background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af">✕</button>
+    </div>
+    <div class="g2">
+      <div><label>Full Name *</label><input id="cn" placeholder="Mario Rossi"></div>
+      <div><label>Phone</label><input id="cph" placeholder="+39 333 1234567"></div>
+      <div><label>Email</label><input id="cem" type="email" placeholder="mario@email.it"></div>
+      <div><label>Rating</label><select id="crt"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option></select></div>
+      <div style="grid-column:span 2"><label>Address</label><input id="cadr" placeholder="Via Roma 12, 20100 Milano"></div>
+    </div>
+    <label>Notes</label>
+    <textarea id="cno" rows="2" placeholder="Pays on time, prefers afternoon appointments..." style="margin-bottom:18px"></textarea>
+    <div style="display:flex;gap:10px">
+      <button class="btn-red" onclick="saveClient()">Save Client</button>
+      <button class="btn-white" onclick="document.getElementById('client-modal').classList.remove('open')">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <script>
-const SUPABASE_URL='https://nmulrsbqdeqokvrybapn.supabase.co'
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tdWxyc2JxZGVxb2t2cnliYXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyODY0NDcsImV4cCI6MjA5NDg2MjQ0N30.iGN_OGVkw0j3VCEi9qUroMbpT37P3UPRUf1cYyqFBys'
-const GROQ_KEY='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'
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
+const SB=supabase.createClient('https://nmulrsbqdeqokvrybapn.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tdWxyc2JxZGVxb2t2cnliYXBuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyODY0NDcsImV4cCI6MjA5NDg2MjQ0N30.iGN_OGVkw0j3VCEi9qUroMbpT37P3UPRUf1cYyqFBys')
+const GROQ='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'
+let allJobs=[], currentFilter=''
 
-function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`fixed bottom-6 right-6 px-6 py-3 rounded-xl font-semibold z-50 text-white ${type==='error'?'bg-red-600':'bg-orange-600'}`;setTimeout(()=>t.classList.add('hidden'),3000)}
-function showTab(tab){['jobs','clients','diagnose','quote'].forEach(t=>{document.getElementById(`panel-${t}`).classList.add('hidden');document.getElementById(`tab-${t}`).classList.remove('tab-active')});document.getElementById(`panel-${tab}`).classList.remove('hidden');document.getElementById(`tab-${tab}`).classList.add('tab-active');if(tab==='jobs')loadJobs();if(tab==='clients')loadClients()}
-function toggleForm(id){document.getElementById(id).classList.toggle('hidden')}
+function showTab(t){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tn').forEach(n=>n.classList.remove('active'));document.getElementById('panel-'+t).classList.add('active');document.getElementById('tn-'+t).classList.add('active');if(t==='jobs')loadJobs();if(t==='clients')loadClients()}
 
-function statusColor(s){return{Open:'bg-blue-500/20 text-blue-300','In Progress':'bg-amber-500/20 text-amber-300',Completed:'bg-green-500/20 text-green-300',Cancelled:'bg-slate-500/20 text-slate-300'}[s]||'bg-slate-500/20 text-slate-300'}
+const statusColors={Open:'#dbeafe|#1e40af',  'In Progress':'#fef3c7|#92400e',Completed:'#d1fae5|#065f46',Cancelled:'#f3f4f6|#6b7280'}
+const priorityColors={Normal:'#f3f4f6|#6b7280',High:'#fef3c7|#92400e',Urgent:'#fee2e2|#dc2626',Low:'#f0fdf4|#166534'}
+function chip(text,colors){const[bg,c]=(colors[text]||'#f3f4f6|#6b7280').split('|');return`<span class="status-chip" style="background:${bg};color:${c}">${text}</span>`}
+
+async function seedData(){
+  const[{data:j},{data:c}]=await Promise.all([SB.from('fixai_jobs').select('id').limit(1),SB.from('fixai_clients').select('id').limit(1)])
+  if(!j?.length)await SB.from('fixai_jobs').insert([
+    {title:'Replace electrical panel — 3kW to 6kW',category:'Electrical',client_name:'Giovanni Esposito',address:'Via Garibaldi 45, Milano',scheduled_date:'2026-06-14',price:680,priority:'Urgent',description:'Old panel, needs full replacement. Permit required.',status:'Open'},
+    {title:'Fix leaking bathroom pipe',category:'Plumbing',client_name:'Lucia Martini',address:'Corso Buenos Aires 12, Milano',scheduled_date:'2026-06-15',price:220,priority:'High',description:'Pipe under sink, running water.',status:'In Progress'},
+    {title:'Install split AC — living room',category:'HVAC',client_name:'Marco Ricci',address:'Via Montenapoleone 5, Milano',scheduled_date:'2026-06-18',price:850,priority:'Normal',description:'Samsung 12000 BTU unit. Customer has it already.',status:'Open'},
+    {title:'Paint 4-room apartment',category:'Painting',client_name:'Sofia Colombo',address:'Via Dante 3, Monza',scheduled_date:'2026-06-12',price:1200,priority:'Normal',description:'2 coats, white + feature wall grey.',status:'Completed'},
+    {title:'Repair wooden floor — water damage',category:'Carpentry',client_name:'Antonio Russo',address:'Via Solferino 28, Milano',scheduled_date:'2026-06-20',price:480,priority:'Normal',description:'3sqm damaged area, parquet replacement.',status:'Open'},
+  ])
+  if(!c?.length)await SB.from('fixai_clients').insert([
+    {name:'Giovanni Esposito',phone:'+39 333 1122334',email:'giovanni@email.it',address:'Via Garibaldi 45, Milano',rating:5,notes:'Excellent client. Always pays same day.'},
+    {name:'Lucia Martini',phone:'+39 347 5566778',email:'lucia.m@gmail.com',address:'Corso Buenos Aires 12, Milano',rating:4,notes:'Prefers afternoon calls. Has 2 properties.'},
+    {name:'Marco Ricci',phone:'+39 380 9988776',email:'marco.ricci@work.it',address:'Via Montenapoleone 5, Milano',rating:5,notes:'Referred by Lucia. Very polite.'},
+  ])
+}
+
+async function loadJobs(filter='', search=''){
+  const{data}=await SB.from('fixai_jobs').select('*').order('created_at',{ascending:false})
+  allJobs=data||[]
+  // Sidebar counts
+  const counts={All:allJobs.length,Open:allJobs.filter(j=>j.status==='Open').length,'In Progress':allJobs.filter(j=>j.status==='In Progress').length,Completed:allJobs.filter(j=>j.status==='Completed').length}
+  document.getElementById('sf-all-count').textContent=counts.All
+  document.getElementById('sf-open-count').textContent=counts.Open
+  document.getElementById('sf-prog-count').textContent=counts['In Progress']
+  document.getElementById('sf-done-count').textContent=counts.Completed
+  document.getElementById('sb-revenue').textContent='€'+allJobs.filter(j=>j.status==='Completed').reduce((s,j)=>s+(j.price||0),0).toLocaleString()
+  document.getElementById('sb-urgent').textContent=allJobs.filter(j=>j.priority==='Urgent'&&j.status!=='Completed').length
+  let filtered=filter?allJobs.filter(j=>j.status===filter):allJobs
+  if(search)filtered=filtered.filter(j=>(j.title+j.client_name+j.category).toLowerCase().includes(search.toLowerCase()))
+  const tbody=document.getElementById('jobs-tbody')
+  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;color:#9ca3af;padding:40px">No jobs found</td></tr>`;return}
+  tbody.innerHTML=filtered.map(j=>`<tr>
+    <td><div style="font-weight:600;font-size:14px">${j.title}</div>${j.description?`<div style="font-size:12px;color:#9ca3af;margin-top:2px">${j.description.substring(0,50)}</div>`:''}</td>
+    <td style="font-size:13px">${j.client_name||'—'}</td>
+    <td><span style="background:#f3f4f6;color:#374151;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:500">${j.category||'—'}</span></td>
+    <td>${chip(j.priority||'Normal',priorityColors)}</td>
+    <td style="font-size:13px;color:#6b7280">${j.scheduled_date||'—'}</td>
+    <td style="font-weight:700;font-size:14px">${j.price?'€'+j.price.toLocaleString():'—'}</td>
+    <td>
+      <select onchange="updateStatus('${j.id}',this.value)" style="border:1px solid #e5e7eb;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;background:${(statusColors[j.status]||'#f3f4f6|#6b7280').split('|')[0]};color:${(statusColors[j.status]||'#f3f4f6|#6b7280').split('|')[1]}">
+        <option ${j.status==='Open'?'selected':''}>Open</option>
+        <option ${j.status==='In Progress'?'selected':''}>In Progress</option>
+        <option ${j.status==='Completed'?'selected':''}>Completed</option>
+        <option ${j.status==='Cancelled'?'selected':''}>Cancelled</option>
+      </select>
+    </td>
+    <td><button onclick="deleteJob('${j.id}')" style="background:none;border:none;color:#d1d5db;cursor:pointer;font-size:16px;padding:4px">🗑</button></td>
+  </tr>`).join('')
+}
+
+function filterJobs(status){
+  currentFilter=status
+  document.querySelectorAll('.sidebar-stat').forEach(s=>s.classList.remove('active'))
+  const map={'':'sf-all',Open:'sf-open','In Progress':'sf-prog',Completed:'sf-done'}
+  document.getElementById(map[status]||'sf-all')?.classList.add('active')
+  document.getElementById('table-subtitle').textContent=status||'All jobs'
+  loadJobs(status)
+}
+
+function searchJobs(val){loadJobs(currentFilter,val)}
+async function updateStatus(id,status){await SB.from('fixai_jobs').update({status}).eq('id',id);loadJobs(currentFilter)}
+async function deleteJob(id){if(!confirm('Delete?'))return;await SB.from('fixai_jobs').delete().eq('id',id);loadJobs(currentFilter)}
 
 async function saveJob(){
-  const d={title:document.getElementById('j-title').value,category:document.getElementById('j-cat').value,client_name:document.getElementById('j-client').value,address:document.getElementById('j-addr').value,scheduled_date:document.getElementById('j-date').value||null,price:parseFloat(document.getElementById('j-price').value)||null,duration_hours:parseFloat(document.getElementById('j-dur').value)||null,priority:document.getElementById('j-priority').value,description:document.getElementById('j-desc').value,status:'Open'}
-  if(!d.title){showToast('Title required','error');return}
-  const{error}=await sb.from('fixai_jobs').insert(d)
-  if(error){showToast('Error: '+error.message,'error');return}
-  showToast('✅ Job saved!');toggleForm('job-form');loadJobs()
+  const d={title:document.getElementById('jt').value,category:document.getElementById('jcat').value,priority:document.getElementById('jpri').value,client_name:document.getElementById('jcli').value,address:document.getElementById('jadr').value,scheduled_date:document.getElementById('jdat').value||null,price:parseFloat(document.getElementById('jpri2').value)||null,description:document.getElementById('jdes').value,status:'Open'}
+  if(!d.title)return
+  await SB.from('fixai_jobs').insert(d);document.getElementById('job-modal').classList.remove('open');loadJobs(currentFilter)
+}
+
+async function loadClients(){
+  const{data}=await SB.from('fixai_clients').select('*').order('created_at',{ascending:false})
+  const grid=document.getElementById('clients-grid')
+  if(!data?.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#9ca3af;padding:40px">No clients yet</div>';return}
+  grid.innerHTML=data.map(c=>`<div class="client-card">
+    <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:40px;height:40px;background:#fee2e2;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#ef4444;font-size:16px">${c.name[0]}</div>
+        <div><div style="font-weight:700">${c.name}</div>${c.rating?`<div style="font-size:12px">${'⭐'.repeat(c.rating)}</div>`:''}</div>
+      </div>
+      <button onclick="deleteClient('${c.id}')" style="background:none;border:none;color:#d1d5db;cursor:pointer">🗑</button>
+    </div>
+    ${c.phone?`<div style="font-size:13px;color:#374151;margin-bottom:4px">📞 ${c.phone}</div>`:''}
+    ${c.email?`<div style="font-size:13px;color:#374151;margin-bottom:4px">✉ ${c.email}</div>`:''}
+    ${c.notes?`<div style="font-size:12px;color:#9ca3af;margin-top:8px;font-style:italic">"${c.notes}"</div>`:''}
+  </div>`).join('')
 }
 
 async function saveClient(){
-  const d={name:document.getElementById('c-name').value,phone:document.getElementById('c-phone').value,email:document.getElementById('c-email').value,address:document.getElementById('c-addr').value,rating:parseInt(document.getElementById('c-rating').value),notes:document.getElementById('c-notes').value}
-  if(!d.name){showToast('Name required','error');return}
-  const{error}=await sb.from('fixai_clients').insert(d)
-  if(error){showToast('Error: '+error.message,'error');return}
-  showToast('✅ Client saved!');toggleForm('client-form');loadClients()
+  const d={name:document.getElementById('cn').value,phone:document.getElementById('cph').value,email:document.getElementById('cem').value,rating:parseInt(document.getElementById('crt').value),address:document.getElementById('cadr').value,notes:document.getElementById('cno').value}
+  if(!d.name)return
+  await SB.from('fixai_clients').insert(d);document.getElementById('client-modal').classList.remove('open');loadClients()
 }
 
-async function loadJobs(){
-  const status=document.getElementById('filter-status').value,priority=document.getElementById('filter-priority').value
-  let q=sb.from('fixai_jobs').select('*').order('created_at',{ascending:false})
-  if(status)q=q.eq('status',status)
-  if(priority)q=q.eq('priority',priority)
-  const{data}=await q
-  if(data){
-    document.getElementById('s-open').textContent=data.filter(j=>j.status==='Open').length
-    document.getElementById('s-done').textContent=data.filter(j=>j.status==='Completed').length
-    document.getElementById('s-revenue').textContent='€'+data.filter(j=>j.status==='Completed').reduce((s,j)=>s+(j.price||0),0).toLocaleString()
-  }
-  const list=document.getElementById('jobs-list')
-  if(!data?.length){list.innerHTML='<div class="glass rounded-xl p-8 text-center text-slate-400"><span class="text-4xl block mb-3">🔧</span>No jobs yet</div>';return}
-  list.innerHTML=data.map(j=>`<div class="job-card ${j.priority==='Urgent'?'priority-urgent':j.priority==='High'?'priority-high':''}"><div class="flex justify-between items-start mb-3"><div><div class="flex items-center gap-2 mb-1"><h3 class="font-bold text-lg">${j.title}</h3>${j.priority!=='Normal'?`<span class="text-xs px-2 py-0.5 rounded-full ${j.priority==='Urgent'?'bg-red-500/20 text-red-300':'bg-orange-500/20 text-orange-300'}">${j.priority}</span>`:''}</div><div class="flex gap-3 text-sm text-slate-400">${j.client_name?`<span><i class="fas fa-user mr-1 text-orange-400"></i>${j.client_name}</span>`:''} ${j.category?`<span><i class="fas fa-tools mr-1"></i>${j.category}</span>`:''} ${j.scheduled_date?`<span><i class="fas fa-calendar mr-1"></i>${j.scheduled_date}</span>`:''}</div></div><div class="flex items-center gap-2"><span class="text-xs px-2 py-1 rounded-full ${statusColor(j.status)}">${j.status}</span>${j.price?`<span class="font-bold text-green-400">€${j.price}</span>`:''}</div></div>${j.address?`<p class="text-xs text-slate-400 mb-2"><i class="fas fa-map-marker-alt mr-1"></i>${j.address}</p>`:''} ${j.description?`<p class="text-sm text-slate-400 mb-3">${j.description}</p>`:''}<div class="flex gap-2 mt-2"><select onchange="updateJobStatus('${j.id}',this.value)" class="text-xs w-36 py-1.5 px-2"><option ${j.status==='Open'?'selected':''}>Open</option><option ${j.status==='In Progress'?'selected':''}>In Progress</option><option ${j.status==='Completed'?'selected':''}>Completed</option><option ${j.status==='Cancelled'?'selected':''}>Cancelled</option></select><button onclick="deleteRec('fixai_jobs','${j.id}',loadJobs)" class="text-xs text-slate-500 hover:text-red-400 transition-colors ml-auto"><i class="fas fa-trash"></i></button></div></div>`).join('')
-}
-
-async function updateJobStatus(id,status){await sb.from('fixai_jobs').update({status}).eq('id',id);loadJobs()}
-
-async function loadClients(){
-  const{data}=await sb.from('fixai_clients').select('*').order('created_at',{ascending:false})
-  document.getElementById('s-clients').textContent=data?.length||0
-  const list=document.getElementById('clients-list')
-  if(!data?.length){list.innerHTML='<div class="col-span-3 glass rounded-xl p-8 text-center text-slate-400"><span class="text-4xl block mb-3">👤</span>No clients yet</div>';return}
-  list.innerHTML=data.map(c=>`<div class="job-card"><div class="flex justify-between mb-2"><h3 class="font-bold">${c.name}</h3><div class="flex items-center gap-2">${c.rating?`<span class="text-xs">${'⭐'.repeat(c.rating)}</span>`:''}<button onclick="deleteRec('fixai_clients','${c.id}',loadClients)" class="text-slate-600 hover:text-red-400"><i class="fas fa-trash text-sm"></i></button></div></div>${c.phone?`<p class="text-sm text-slate-400"><i class="fas fa-phone mr-1 text-orange-400"></i>${c.phone}</p>`:''} ${c.email?`<p class="text-sm text-slate-400"><i class="fas fa-envelope mr-1 text-orange-400"></i>${c.email}</p>`:''} ${c.address?`<p class="text-xs text-slate-500 mt-1"><i class="fas fa-map-marker-alt mr-1"></i>${c.address}</p>`:''} ${c.notes?`<p class="text-xs text-slate-500 mt-2 italic">${c.notes}</p>`:''}</div>`).join('')
-}
+async function deleteClient(id){if(!confirm('Delete?'))return;await SB.from('fixai_clients').delete().eq('id',id);loadClients()}
 
 async function aiCall(prompt,el){
-  el.innerHTML='<div class="flex items-center gap-3 text-orange-400"><div class="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-400"></div><span>AI analyzing...</span></div>'
-  try{
-    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:800,messages:[{role:'user',content:prompt}]})})
-    const data=await res.json()
-    el.innerHTML=`<div class="text-sm text-slate-300 whitespace-pre-line leading-relaxed">${(data.choices?.[0]?.message?.content||'').replace(/\*\*(.*?)\*\*/g,'<strong class="text-orange-400">$1</strong>').replace(/\n/g,'<br>')}</div>`
-  }catch(e){el.innerHTML='<p class="text-red-400">Error: '+e.message+'</p>'}
+  el.innerHTML='<div style="color:#ef4444;text-align:center;padding:30px">🔍 Analyzing...</div>'
+  const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:700,messages:[{role:'user',content:prompt}]})})
+  const d=await res.json()
+  el.innerHTML=`<div style="font-size:14px;line-height:1.8">${(d.choices?.[0]?.message?.content||'').replace(/\*\*(.*?)\*\*/g,'<strong style="color:#ef4444">$1</strong>').replace(/\n/g,'<br>')}</div>`
 }
 
-async function diagnose(){
-  const cat=document.getElementById('ai-cat').value,prob=document.getElementById('ai-problem').value,prop=document.getElementById('ai-prop').value
-  if(!prob){showToast('Describe the problem','error');return}
-  await aiCall(`You are an expert ${cat} technician. Diagnose this problem.\n\nCategory: ${cat}\nProperty: ${prop}\nProblem: ${prob}\n\nProvide:\n1. LIKELY CAUSE (most probable diagnosis)\n2. SEVERITY (Low/Medium/High/Critical)\n3. TOOLS NEEDED\n4. STEP-BY-STEP SOLUTION\n5. ESTIMATED TIME\n6. COST ESTIMATE (parts + labor in Italy)\n7. ⚠️ SAFETY WARNING if applicable\n\nBe professional and precise.`,document.getElementById('diagnose-result'))
-}
+async function diagnose(){await aiCall(`You are an expert Italian tradesperson. Diagnose this problem.\n\nCategory: ${document.getElementById('ai-cat').value}\nProperty: ${document.getElementById('ai-prop').value}\nProblem: ${document.getElementById('ai-prob').value}\n\nProvide:\n**LIKELY CAUSE:**\n**SEVERITY:** Low/Medium/High/Critical\n**TOOLS NEEDED:**\n**SOLUTION (step by step):**\n**TIME ESTIMATE:**\n**COST ESTIMATE (Italian market):**\n⚠️ **SAFETY WARNING:**\n\nBe precise and practical.`,document.getElementById('diag-out'))}
 
-async function generateQuote(){
-  const type=document.getElementById('q-type').value,size=document.getElementById('q-size').value,scope=document.getElementById('q-scope').value,city=document.getElementById('q-city').value
-  if(!type||!scope){showToast('Fill job details','error');return}
-  await aiCall(`Generate a professional quote for an Italian tradesperson.\n\nJob: ${type}\nProperty: ${size}\nScope: ${scope}\nLocation: ${city||'Italy'}\n\nCreate a quote with:\n1. LINE ITEMS (labor + materials)\n2. SUBTOTALS per category\n3. TOTAL ESTIMATE (min-max range)\n4. TIMELINE\n5. PAYMENT TERMS suggestion\n6. What's NOT included\n\nUse Italian market pricing. Format professionally.`,document.getElementById('quote-result'))
-}
+async function generateQuote(){await aiCall(`Generate a professional quote for Italian market.\n\nJob: ${document.getElementById('q-type').value}\nProperty: ${document.getElementById('q-prop').value}\nScope: ${document.getElementById('q-scope').value}\nCity: ${document.getElementById('q-city').value||'Italy'}\n\n**LINE ITEMS (labor + materials):**\n**TOTAL: €min – €max**\n**TIMELINE:**\n**PAYMENT TERMS:**\n**EXCLUSIONS:**\n\nUse Italian market rates.`,document.getElementById('quote-out'))}
 
-async function deleteRec(table,id,reload){if(!confirm('Delete?'))return;await sb.from(table).delete().eq('id',id);reload()}
-loadJobs()
+async function init(){await seedData();loadJobs()}
+init()
 </script>
 </body>
 </html>
